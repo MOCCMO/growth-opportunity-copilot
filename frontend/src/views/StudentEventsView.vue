@@ -39,6 +39,11 @@ interface AiMessage {
   text: string;
 }
 
+interface RecommendationFact {
+  label: string;
+  value: string;
+}
+
 const router = useRouter();
 const categories = ["全部", "公益", "企业", "校内", "线上", "研究", "文化"];
 const quickNeeds = ["想找适合大二的实习准备机会", "想提升 Agent 项目能力", "想把竞赛经历转成作品集成果"];
@@ -321,6 +326,138 @@ function formatRecommendationEvidence(evidence: string) {
   return normalized ? `匹配依据：${normalized}` : "匹配依据：与当前目标和机会条件匹配";
 }
 
+function skillItems(event: EventItem) {
+  return (event.skill ?? "")
+    .split(/[,，、/]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function extractContentField(content: string, label: string) {
+  const pattern = new RegExp(`${label}[：:]\\s*([^。；;\\n]+)`);
+  return pattern.exec(content)?.[1]?.trim() ?? "";
+}
+
+function dateRangeLabel(event: EventItem) {
+  const formatter = new Intl.DateTimeFormat("zh-CN", {
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  return `${formatter.format(new Date(event.startTime))} - ${formatter.format(new Date(event.endTime))}`;
+}
+
+function cycleLabel(event: EventItem) {
+  const minutes = Math.max(0, Math.round(
+    (new Date(event.endTime).getTime() - new Date(event.startTime).getTime()) / 60000
+  ));
+  if (minutes >= 24 * 60) {
+    const days = Math.ceil(minutes / (24 * 60));
+    if (days >= 7) {
+      return `项目周期：${Math.max(1, Math.round(days / 7))} 周`;
+    }
+    return `项目周期：${days} 天`;
+  }
+  if (minutes >= 60) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return rest ? `项目时长：${hours} 小时 ${rest} 分钟` : `项目时长：${hours} 小时`;
+  }
+  return `项目时长：${minutes} 分钟`;
+}
+
+function moneyLabel(event: EventItem) {
+  if (event.moneyAmount === null || event.moneyAmount === undefined) {
+    return "";
+  }
+  return new Intl.NumberFormat("zh-CN", {
+    style: "currency",
+    currency: "CNY",
+    maximumFractionDigits: 0
+  }).format(event.moneyAmount);
+}
+
+function recommendationFacts(event: EventItem): RecommendationFact[] {
+  const skills = skillItems(event);
+  const growthPath = extractContentField(event.content, "成长路径");
+  const capacity = extractContentField(event.content, "容量");
+  const reward = moneyLabel(event);
+  return [
+    { label: "机会名称", value: event.title },
+    { label: "发布方", value: event.organizationName },
+    { label: "时间", value: dateRangeLabel(event) },
+    { label: "地点", value: event.location },
+    { label: "类型", value: event.category },
+    { label: "成长收益", value: event.benefitType },
+    { label: "技能标签", value: skills.length ? skills.join("、") : "未标注" },
+    { label: "成长路径", value: growthPath || "机会描述中未单独标注" },
+    { label: "容量", value: capacity || "未明确" },
+    { label: "报酬", value: reward || "未标注" }
+  ];
+}
+
+function confirmationItems(event: EventItem) {
+  const skills = skillItems(event);
+  const capacity = extractContentField(event.content, "容量");
+  return [
+    `请确认 ${dateRangeLabel(event)} 是否与你的课程、考试、实习或其他安排冲突。`,
+    `请确认你是否接受「${event.location}」的参与方式，线上、线下或混合安排以发布方说明为准。`,
+    skills.length
+      ? `请确认你是否具备 ${skills.slice(0, 3).join("、")} 的基础，或愿意在开始前补齐。`
+      : "请确认该机会是否有未写明的前置能力要求。",
+    `请确认你是否愿意投入${cycleLabel(event).replace(/^项目(?:周期|时长)：/, "")}的时间。`,
+    capacity
+      ? `请确认「容量：${capacity}」是否仍有名额，最终以发布方确认为准。`
+      : "请确认发布方是否仍有可加入名额。"
+  ];
+}
+
+function uniqueLimited(items: string[], limit = 4) {
+  return [...new Set(items.map((item) => item.trim()).filter(Boolean))].slice(0, limit);
+}
+
+function abilityBenefitItems(recommendation: RecommendedEvent) {
+  const text = `${recommendation.event.title} ${recommendation.event.content} ${recommendation.event.skill ?? ""} ${recommendation.evidence.join(" ")}`;
+  const benefits: string[] = [];
+  if (/AI|LLM|Agent|Prompt|自动化|RAG/i.test(text)) benefits.push("AI 工具实践与问题拆解");
+  if (/产品|PRD|用户|访谈|竞品|需求/.test(text)) benefits.push("产品分析与用户研究");
+  if (/数据|SQL|清洗|可视化|notebook|标注|质检/.test(text)) benefits.push("数据分析与质量意识");
+  if (/作品集|复盘|报告|表达|答辩|演示|写作/.test(text)) benefits.push("作品集表达与复盘能力");
+  if (/开源|GitHub|PR|前端|测试|代码/.test(text)) benefits.push("工程协作与交付能力");
+  if (/论文|实验|复现|研究/.test(text)) benefits.push("研究阅读与实验复现");
+  skillItems(recommendation.event).slice(0, 2).forEach((skill) => benefits.push(`${skill} 相关实践`));
+  return uniqueLimited(benefits.length ? benefits : [`${recommendation.event.category}相关实践能力`]);
+}
+
+function portfolioOutputItems(event: EventItem) {
+  const text = `${event.title} ${event.content} ${event.skill ?? ""}`;
+  const outputs: string[] = [];
+  if (/PRD/i.test(text)) outputs.push("PRD 片段");
+  if (/用户访谈|访谈/.test(text)) outputs.push("用户访谈记录");
+  if (/复盘/.test(text)) outputs.push("复盘报告");
+  if (/作品集/.test(text)) outputs.push("作品集案例");
+  if (/notebook/i.test(text)) outputs.push("数据分析 notebook");
+  if (/代码仓库|仓库/.test(text)) outputs.push("代码仓库");
+  if (/\bPR\b|pull request|开源/i.test(text)) outputs.push("开源协作记录");
+  if (/报告/.test(text)) outputs.push("分析报告");
+  if (/演示文稿|答辩/.test(text)) outputs.push("答辩演示文稿");
+  if (/行动计划/.test(text)) outputs.push("行动计划");
+  if (/质检|标注/.test(text)) outputs.push("质检样例表");
+  return uniqueLimited(outputs.length ? outputs : [extractContentField(event.content, "成长路径") || "完成记录与个人复盘"], 5);
+}
+
+function actionItems(recommendation: RecommendedEvent) {
+  const outputs = portfolioOutputItems(recommendation.event).slice(0, 2).join("、");
+  return [
+    "加入计划后，系统会生成签到凭证并同步到日程。",
+    "关注发布方，后续继续跟进同类成长机会。",
+    "需要多步安排时，可以切到“生成路径”模式规划行动顺序。",
+    outputs ? `完成后把 ${outputs} 沉淀为作品集证据。` : "完成后补充“做了什么、学到了什么”，沉淀为作品集证据。"
+  ];
+}
+
 function showNotice(message: string) {
   actionNotice.value = message;
   if (noticeTimer) {
@@ -551,15 +688,60 @@ function errorMessage(error: unknown, fallback: string) {
             </div>
             <strong>{{ recommendation.score }}</strong>
           </div>
-          <p>{{ formatOpportunityCopy(recommendation.reason) }}</p>
-          <details v-if="recommendation.evidence?.length">
-            <summary>查看匹配依据</summary>
+          <p>事实边界提示：以下事实只来自数据库机会字段；匹配依据来自推荐理由和 evidence；待确认项需要你或发布方进一步确认。</p>
+
+          <section>
+            <h4>事实依据</h4>
+            <dl>
+              <template v-for="fact in recommendationFacts(recommendation.event)" :key="fact.label">
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              </template>
+            </dl>
+          </section>
+
+          <section>
+            <h4>模型判断</h4>
+            <p>{{ formatOpportunityCopy(recommendation.reason) || "基于当前目标和候选机会信息生成的适配判断。" }}</p>
+          </section>
+
+          <section v-if="recommendation.evidence?.length">
+            <h4>匹配依据</h4>
             <ul>
               <li v-for="evidence in recommendation.evidence" :key="evidence">
                 {{ formatRecommendationEvidence(evidence) }}
               </li>
             </ul>
-          </details>
+          </section>
+
+          <section>
+            <h4>待确认项</h4>
+            <ul>
+              <li v-for="item in confirmationItems(recommendation.event)" :key="item">{{ item }}</li>
+            </ul>
+          </section>
+
+          <section>
+            <h4>能力收益</h4>
+            <ul>
+              <li v-for="item in abilityBenefitItems(recommendation)" :key="item">可能提升：{{ item }}</li>
+            </ul>
+          </section>
+
+          <section>
+            <h4>可转化成果</h4>
+            <ul>
+              <li v-for="item in portfolioOutputItems(recommendation.event)" :key="item">{{ item }}</li>
+            </ul>
+          </section>
+
+          <section>
+            <h4>行动建议</h4>
+            <ul>
+              <li v-for="item in actionItems(recommendation)" :key="item">{{ item }}</li>
+            </ul>
+          </section>
+
           <div class="ai-recommendation-actions">
             <button type="button" @click="toggleFollow(recommendation.event)">
               {{ isFollowed(recommendation.event) ? "已关注" : "关注发布方" }}
