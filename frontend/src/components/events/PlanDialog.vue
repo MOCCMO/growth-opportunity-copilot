@@ -60,7 +60,7 @@ function stepAgent(stepIndex: number) {
           </header>
 
           <div class="plan-dialog-layout">
-            <aside class="plan-choice-list" aria-label="计划方案">
+            <aside class="plan-choice-list" aria-label="路径方案">
               <button
                 v-for="(plan, index) in plans"
                 :key="`${plan.title}-${index}`"
@@ -87,7 +87,7 @@ function stepAgent(stepIndex: number) {
                 </div>
               </div>
 
-              <div class="plan-flow-line" aria-label="计划流程">
+              <div class="plan-flow-line" aria-label="成长路径流程">
                 <template v-for="(step, index) in activePlan.steps" :key="`${step.order}-${step.title}`">
                   <article class="plan-task-card">
                     <div class="plan-task-order">{{ String(index + 1).padStart(2, "0") }}</div>
@@ -125,7 +125,7 @@ function stepAgent(stepIndex: number) {
           </div>
 
           <footer class="plan-dialog-footer">
-            <span><Sparkles :size="16" />活动时间会优先使用数据库中的真实时间</span>
+            <span><Sparkles :size="16" />机会时间会优先使用数据库中的真实时间</span>
             <button
               class="plan-import-button"
               type="button"

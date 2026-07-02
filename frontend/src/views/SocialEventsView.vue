@@ -20,7 +20,7 @@ onMounted(load);
 async function load() {
   loading.value = true;
   try { events.value = await socialApi.mine(); }
-  catch (cause) { error.value = text(cause, "我的事件加载失败"); }
+  catch (cause) { error.value = text(cause, "机会管理加载失败"); }
   finally { loading.value = false; }
 }
 
@@ -63,11 +63,11 @@ function text(cause: unknown, fallback: string) {
 <template>
   <section class="social-module-view">
     <header class="module-page-heading">
-      <div><p class="eyebrow">Published Events</p><h2>我的事件</h2><p>查看发布内容、审核状态和活动质量预处理结果。</p></div>
+      <div><p class="eyebrow">Published Opportunities</p><h2>机会管理</h2><p>查看成长机会、审核状态和机会质量预处理结果。</p></div>
       <button type="button" @click="load"><RefreshCw :class="{ spin: loading }" :size="18" />刷新</button>
     </header>
-    <div v-if="loading" class="achievement-loading"><LoaderCircle class="spin" :size="24" />正在读取事件</div>
-    <div v-else-if="!events.length" class="module-empty"><CalendarDays :size="30" /><h3>还没有发布事件</h3><p>发布后会先进入质量分析与审核。</p></div>
+    <div v-if="loading" class="achievement-loading"><LoaderCircle class="spin" :size="24" />正在读取成长机会</div>
+    <div v-else-if="!events.length" class="module-empty"><CalendarDays :size="30" /><h3>还没有发布成长机会</h3><p>发布后会先进入质量分析与审核。</p></div>
     <div v-else class="social-event-list">
       <article v-for="event in events" :key="event.id">
         <div class="social-event-top">
@@ -88,7 +88,7 @@ function text(cause: unknown, fallback: string) {
 
     <Teleport to="body"><Transition name="overlay"><div v-if="reportOpen" class="simple-dialog-layer" @click.self="reportOpen=false">
       <section class="quality-report-dialog">
-        <header><div><p class="eyebrow">Event Quality Agent</p><h3>活动质量报告</h3></div><button type="button" title="关闭" @click="reportOpen=false"><X :size="19" /></button></header>
+        <header><div><p class="eyebrow">Opportunity Quality Agent</p><h3>机会质量报告</h3></div><button type="button" title="关闭" @click="reportOpen=false"><X :size="19" /></button></header>
         <div v-if="reportLoading" class="achievement-loading"><LoaderCircle class="spin" :size="23" />正在读取报告</div>
         <template v-else-if="report">
           <div class="quality-score"><strong>{{ report.qualityScore }}</strong><span>{{ report.qualityLevel }} · 置信度 {{ Math.round(report.confidence*100) }}%</span></div>

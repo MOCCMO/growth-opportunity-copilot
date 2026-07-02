@@ -29,12 +29,12 @@ const canSubmit = computed(() => userMessage.value.trim().length >= 6 && !submit
 
 const issueOptions: Array<{ value: BadCaseIssueType; label: string }> = [
   { value: "UNKNOWN", label: "先不确定" },
-  { value: "RETRIEVAL_MISS", label: "该出现的没出现" },
-  { value: "LOW_RELEVANCE", label: "结果相关性低" },
+  { value: "RETRIEVAL_MISS", label: "该推荐的机会没出现" },
+  { value: "LOW_RELEVANCE", label: "推荐相关性低" },
   { value: "QUERY_REWRITE_ERROR", label: "需求理解错了" },
   { value: "HALLUCINATION", label: "AI 乱编内容" },
   { value: "WRONG_CONTEXT", label: "上下文串了" },
-  { value: "PLAN_UNEXECUTABLE", label: "计划不可执行" },
+  { value: "PLAN_UNEXECUTABLE", label: "路径计划不可执行" },
   { value: "COACH_OFF_TOPIC", label: "教练跑题" },
   { value: "SCORING_UNFAIR", label: "能力评分不公平" },
   { value: "TOOL_ERROR", label: "工具或接口异常" },
@@ -140,7 +140,14 @@ async function submit() {
 
 <template>
   <Teleport to="body">
-    <button v-if="visible && !open" class="badcase-fab" type="button" title="反馈本次体验" @click="open = true">
+    <button
+      v-if="visible && !open"
+      class="badcase-fab"
+      type="button"
+      title="反馈本次体验"
+      style="bottom: calc(96px + env(safe-area-inset-bottom));"
+      @click="open = true"
+    >
       <Bug :size="19" />
       <span>反馈</span>
     </button>
@@ -209,12 +216,12 @@ async function submit() {
 
           <label>
             <span>你原本期待它怎么做</span>
-            <textarea v-model="expectedBehavior" rows="2" placeholder="可选，比如：应该优先返回 Java 相关活动。" />
+            <textarea v-model="expectedBehavior" rows="2" placeholder="可选，比如：应该优先返回 Java 相关成长机会。" />
           </label>
 
           <label>
             <span>实际看到的结果</span>
-            <textarea v-model="actualBehavior" rows="2" placeholder="可选，比如：只返回了泛编程活动。" />
+            <textarea v-model="actualBehavior" rows="2" placeholder="可选，比如：只返回了泛编程成长机会。" />
           </label>
 
           <p v-if="errorMessage" class="badcase-error">{{ errorMessage }}</p>

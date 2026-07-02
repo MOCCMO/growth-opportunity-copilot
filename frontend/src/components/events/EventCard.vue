@@ -127,7 +127,7 @@ function formatTime(date: Date) {
       >
         <LoaderCircle v-if="following" class="spin" :size="17" />
         <Heart v-else :size="17" :fill="followed ? 'currentColor' : 'none'" />
-        <span>{{ followed ? "已关注" : "关注" }}</span>
+        <span>{{ followed ? "已关注" : "关注发布方" }}</span>
       </button>
       <button
         class="event-action-button event-reserve-button"
@@ -139,7 +139,7 @@ function formatTime(date: Date) {
         <LoaderCircle v-if="reserving" class="spin" :size="17" />
         <Check v-else-if="reserved" :size="17" />
         <TicketCheck v-else :size="17" />
-        <span>{{ reserved ? "已预约" : "预约" }}</span>
+        <span>{{ reserved ? "已加入" : "加入计划" }}</span>
       </button>
     </div>
   </article>

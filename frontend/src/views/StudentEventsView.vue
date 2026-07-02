@@ -81,6 +81,7 @@ const importingPlan = ref(false);
 const importMessage = ref("");
 let messageSequence = 2;
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+const sortedRecommendationMessage = "已根据你的目标、当前能力、时间地点和机会证据完成排序。";
 
 const totalPages = computed(() => Math.max(1, Math.ceil(events.value.length / pageSize)));
 const pagedEvents = computed(() => {
@@ -233,13 +234,15 @@ async function submitAi() {
         toolContext: buildToolContext()
       });
       recommendedEvents.value = response.recommendations ?? [];
-      aiMessage.value = response.message || `找到 ${recommendedEvents.value.length} 个匹配机会`;
+      aiMessage.value = recommendedEvents.value.length
+        ? sortedRecommendationMessage
+        : response.message || `找到 ${recommendedEvents.value.length} 个匹配机会`;
       aiMessages.value.push({
         id: messageSequence++,
         role: "assistant",
         text:
           recommendedEvents.value.length > 0
-            ? `我结合当前需求筛出了 ${recommendedEvents.value.length} 个高相关成长机会，已经按适合程度排序。`
+            ? `我筛出了 ${recommendedEvents.value.length} 个高相关成长机会，${sortedRecommendationMessage}`
             : "这一轮没有足够匹配的成长机会。你可以补充时间、地点或能力方向，我会继续沿用当前对话。"
       });
     } else {
@@ -298,6 +301,24 @@ function buildToolContext(): ToolContextRequest {
     clientNow: new Date().toISOString(),
     locationText: location.value.trim()
   };
+}
+
+function formatOpportunityCopy(text: string) {
+  return text
+    .replace(/活动证据/g, "机会证据")
+    .replace(/活动/g, "机会")
+    .replace(/事件/g, "机会")
+    .trim();
+}
+
+function formatRecommendationEvidence(evidence: string) {
+  const normalized = formatOpportunityCopy(evidence)
+    .replace(/^匹配(?:点|证据|依据)[：:]\s*/, "")
+    .replace(/^evidence[：:]\s*/i, "")
+    .replace(/[;；]\s*/g, "、")
+    .replace(/\s*,\s*/g, "、")
+    .trim();
+  return normalized ? `匹配依据：${normalized}` : "匹配依据：与当前目标和机会条件匹配";
 }
 
 function showNotice(message: string) {
@@ -530,11 +551,13 @@ function errorMessage(error: unknown, fallback: string) {
             </div>
             <strong>{{ recommendation.score }}</strong>
           </div>
-          <p>{{ recommendation.reason }}</p>
+          <p>{{ formatOpportunityCopy(recommendation.reason) }}</p>
           <details v-if="recommendation.evidence?.length">
-            <summary>查看匹配证据与路径依据</summary>
+            <summary>查看匹配依据</summary>
             <ul>
-              <li v-for="evidence in recommendation.evidence" :key="evidence">{{ evidence }}</li>
+              <li v-for="evidence in recommendation.evidence" :key="evidence">
+                {{ formatRecommendationEvidence(evidence) }}
+              </li>
             </ul>
           </details>
           <div class="ai-recommendation-actions">

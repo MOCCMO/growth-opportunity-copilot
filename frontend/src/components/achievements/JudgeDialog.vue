@@ -87,7 +87,7 @@ function decisionLabel(judge: JudgeAssessment) {
 function reasonLabel(reason: string) {
   return (
     {
-      DIFFICULTY_GAP_OVER_40: "活动难度明显高于当前能力",
+      DIFFICULTY_GAP_OVER_40: "机会难度明显高于当前能力",
       HIGH_SINGLE_ACTIVITY_GAIN: "单次经历带来的能力增量较高",
       HIGH_DIFFICULTY_WITH_WEAK_EVIDENCE: "高难度声明的证据仍然偏弱",
       STRONG_CLAIM_WITH_LOW_SOURCE_VERIFIABILITY: "强能力声明缺少可验证来源",
@@ -140,7 +140,7 @@ function reasonLabel(reason: string) {
             <section v-if="judge.status === 'PENDING'" class="judge-start-state">
               <ClipboardCheck :size="34" />
               <h3>准备一次短能力验证</h3>
-              <p>题目围绕你的真实贡献、核心原理与排错思路生成。它不会改变活动完成事实，只用于确认等级和可信度。</p>
+              <p>题目围绕你的真实贡献、核心原理与排错思路生成。它不会改变机会完成事实，只用于确认等级和可信度。</p>
               <button type="button" :disabled="busy" @click="emit('start', judge)">
                 <LoaderCircle v-if="busy" class="spin" :size="18" />
                 <span>{{ busy ? "正在生成题目" : "开始验证" }}</span>

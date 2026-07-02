@@ -60,7 +60,7 @@ async function load() {
       selected.value = reservations.value.find((item) => item.id === selected.value?.id) ?? null;
     }
   } catch (cause) {
-    showError(cause, "预约加载失败");
+    showError(cause, "已加入机会加载失败");
   } finally {
     loading.value = false;
   }
@@ -72,28 +72,28 @@ function openTicket(item: ReservationItem) {
 }
 
 async function cancel(item: ReservationItem) {
-  if (!window.confirm(`确认取消「${item.event.title}」的预约吗？对应日程也会一并移除。`)) return;
+  if (!window.confirm(`确认取消加入「${item.event.title}」吗？对应日程也会一并移除。`)) return;
   busyId.value = item.id;
   try {
     await eventsApi.cancelReservation(item.id);
     selected.value = null;
     reservations.value = reservations.value.filter((reservation) => reservation.id !== item.id);
-    showNotice("预约已取消，对应日程已同步移除");
+    showNotice("已取消加入，对应日程已同步移除");
   } catch (cause) {
-    showError(cause, "取消预约失败");
+    showError(cause, "取消加入失败");
   } finally {
     busyId.value = null;
   }
 }
 
 async function complete(item: ReservationItem) {
-  if (!window.confirm(`模拟扫描「${item.event.title}」的签到凭证并完成活动？`)) return;
+  if (!window.confirm(`模拟扫描「${item.event.title}」的签到凭证并完成成长机会？`)) return;
   busyId.value = item.id;
   try {
     await eventsApi.completeReservation(item.qrToken);
     selected.value = null;
     reservations.value = reservations.value.filter((reservation) => reservation.id !== item.id);
-    showNotice("签到完成，活动已迁移到个人成就");
+    showNotice("签到完成，机会证据已迁移到个人成就");
   } catch (cause) {
     showError(cause, "扫码完成失败");
   } finally {
@@ -115,7 +115,7 @@ function status(item: ReservationItem) {
   const end = new Date(item.event.endTime).getTime();
   if (end < now.value) return { label: "待补签", tone: "late" };
   if (start - now.value < 24 * 60 * 60 * 1000) return { label: "即将开始", tone: "soon" };
-  return { label: "已预约", tone: "booked" };
+  return { label: "已加入", tone: "booked" };
 }
 
 function dateTime(value: string) {
@@ -133,6 +133,14 @@ function duration(item: ReservationItem) {
   const minutes = Math.max(0, Math.round(
     (new Date(item.event.endTime).getTime() - new Date(item.event.startTime).getTime()) / 60000
   ));
+  if (minutes >= 24 * 60) {
+    const days = Math.ceil(minutes / (24 * 60));
+    if (days >= 7) {
+      const weeks = Math.max(1, Math.round(days / 7));
+      return `项目周期：${weeks} 周`;
+    }
+    return `项目周期：${days} 天`;
+  }
   if (minutes < 60) return `${minutes} 分钟`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
@@ -154,33 +162,33 @@ function showError(cause: unknown, fallback: string) {
   <section class="reservations-workspace-vue">
     <header class="module-page-heading">
       <div>
-        <p class="eyebrow">Reservations</p>
-        <h2>已经决定参加的事情，都在这里</h2>
-        <p>预约会自动进入日程。到场后使用签到凭证完成活动，记录将迁移到个人成就。</p>
+        <p class="eyebrow">Joined Opportunities</p>
+        <h2>已加入的成长机会，都在这里</h2>
+        <p>加入后会自动进入日程。到场后使用签到凭证完成机会，记录将迁移为作品集证据。</p>
       </div>
       <RouterLink class="reservation-discover-link" to="/student/events">
         <Search :size="18" />
-        继续找事件
+        继续找机会
       </RouterLink>
     </header>
 
     <div class="reservation-overview">
       <article>
         <span><TicketCheck :size="19" /></span>
-        <div><small>有效预约</small><strong>{{ reservations.length }}</strong></div>
+        <div><small>已加入机会</small><strong>{{ reservations.length }}</strong></div>
       </article>
       <article>
         <span><CalendarCheck2 :size="19" /></span>
-        <div><small>未来活动</small><strong>{{ upcomingCount }}</strong></div>
+        <div><small>未来机会</small><strong>{{ upcomingCount }}</strong></div>
       </article>
       <article>
         <span><QrCode :size="19" /></span>
-        <div><small>线上活动</small><strong>{{ onlineCount }}</strong></div>
+        <div><small>线上机会</small><strong>{{ onlineCount }}</strong></div>
       </article>
       <article class="reservation-next">
         <div>
           <small>下一项安排</small>
-          <strong>{{ nextReservation?.event.title ?? "暂无未来活动" }}</strong>
+          <strong>{{ nextReservation?.event.title ?? "暂无未来机会" }}</strong>
           <span v-if="nextReservation">{{ dateTime(nextReservation.event.startTime) }}</span>
         </div>
         <RouterLink to="/student/schedule" title="查看日程"><CalendarDays :size="19" /></RouterLink>
@@ -190,9 +198,9 @@ function showError(cause: unknown, fallback: string) {
     <div class="reservation-toolbar">
       <label>
         <Search :size="18" />
-        <input v-model="query" placeholder="搜索活动、组织、地点或技能" />
+        <input v-model="query" placeholder="搜索成长机会、发布方、地点或能力方向" />
       </label>
-      <span>{{ filteredReservations.length }} 项预约</span>
+      <span>{{ filteredReservations.length }} 项已加入</span>
     </div>
 
     <div v-if="notice" class="reservation-notice" :class="`is-${noticeType}`">
@@ -203,14 +211,14 @@ function showError(cause: unknown, fallback: string) {
 
     <div v-if="loading" class="achievement-loading">
       <LoaderCircle class="spin" :size="24" />
-      正在读取预约
+      正在读取已加入机会
     </div>
 
     <div v-else-if="!filteredReservations.length" class="module-empty">
       <TicketCheck :size="31" />
-      <h3>{{ query ? "没有匹配的预约" : "还没有预约活动" }}</h3>
-      <p>{{ query ? "换一个关键词试试。" : "去事件页找到想参加的活动，预约后会自动加入日程。" }}</p>
-      <RouterLink v-if="!query" class="reservation-discover-link" to="/student/events">浏览事件</RouterLink>
+      <h3>{{ query ? "没有匹配的成长机会" : "还没有加入成长机会" }}</h3>
+      <p>{{ query ? "换一个关键词试试。" : "去机会发现页找到适合的成长机会，加入后会自动进入日程。" }}</p>
+      <RouterLink v-if="!query" class="reservation-discover-link" to="/student/events">浏览机会</RouterLink>
     </div>
 
     <div v-else class="reservation-list-vue">
@@ -225,7 +233,7 @@ function showError(cause: unknown, fallback: string) {
               <span class="reservation-state" :class="`is-${status(item).tone}`">{{ status(item).label }}</span>
               <small>{{ item.event.category }}</small>
             </div>
-            <small>预约于 {{ dateTime(item.reservedAt) }}</small>
+            <small>加入于 {{ dateTime(item.reservedAt) }}</small>
           </header>
           <h3>{{ item.event.title }}</h3>
           <p class="reservation-organization">{{ item.event.organizationName }}</p>
@@ -237,7 +245,7 @@ function showError(cause: unknown, fallback: string) {
           <p>{{ item.event.content }}</p>
           <footer>
             <button type="button" class="reservation-cancel" :disabled="busyId === item.id" @click="cancel(item)">
-              <Trash2 :size="16" />取消预约
+              <Trash2 :size="16" />取消加入
             </button>
             <button type="button" class="reservation-ticket" :disabled="busyId === item.id" @click="openTicket(item)">
               <QrCode :size="17" />签到凭证
@@ -250,9 +258,9 @@ function showError(cause: unknown, fallback: string) {
     <Teleport to="body">
       <Transition name="overlay">
         <div v-if="selected" class="simple-dialog-layer" @click.self="selected = null">
-          <section class="reservation-ticket-dialog" role="dialog" aria-modal="true" aria-label="活动签到凭证">
+          <section class="reservation-ticket-dialog" role="dialog" aria-modal="true" aria-label="机会签到凭证">
             <header>
-              <div><p class="eyebrow">Check-in Ticket</p><h3>活动签到凭证</h3></div>
+              <div><p class="eyebrow">Check-in Ticket</p><h3>机会签到凭证</h3></div>
               <button type="button" title="关闭" @click="selected = null"><X :size="19" /></button>
             </header>
             <div class="reservation-ticket-mark"><QrCode :size="58" /></div>
@@ -270,7 +278,7 @@ function showError(cause: unknown, fallback: string) {
             <button class="reservation-complete-button" type="button" :disabled="busyId === selected.id" @click="complete(selected)">
               <LoaderCircle v-if="busyId === selected.id" class="spin" :size="18" />
               <CheckCircle2 v-else :size="18" />
-              模拟扫码并完成活动
+              模拟扫码并完成机会
             </button>
           </section>
         </div>
