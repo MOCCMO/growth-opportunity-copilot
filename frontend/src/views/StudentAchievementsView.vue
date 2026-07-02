@@ -109,8 +109,8 @@ const capabilities = computed(() => {
               cluster.memberCount > 1
                 ? `由 ${cluster.members.map((member) => member.dimension).join("、")} 聚合而成。`
                 : representative
-                  ? matchingTag(representative)?.description ?? "来自活动证据与确定性评分引擎。"
-                  : "来自活动证据与确定性评分引擎。",
+                  ? matchingTag(representative)?.description ?? "来自机会证据与确定性评分引擎。"
+                  : "来自机会证据与确定性评分引擎。",
             strength: cluster.abilityScore,
             evidenceCount: cluster.members.reduce(
               (sum, member) =>
@@ -135,7 +135,7 @@ const capabilities = computed(() => {
         key: `state-${state.id}`,
         id: state.id,
         name: state.dimension,
-        description: matchingTag(state)?.description ?? "来自活动证据与确定性评分引擎。",
+        description: matchingTag(state)?.description ?? "来自机会证据与确定性评分引擎。",
         strength: state.abilityScore,
         evidenceCount: matchingTag(state)?.evidenceCount ?? resultsForState(state).length,
         rank: rankLabel(state.rank),
@@ -625,7 +625,7 @@ function errorMessage(error: unknown, fallback: string) {
       <div>
         <p class="eyebrow">Growth Portfolio</p>
         <h2>你的成长，不只是一串参加记录</h2>
-        <p>活动证据、个人复盘、确定性评分与 Judge 验证共同组成这份能力档案。</p>
+        <p>机会证据、个人复盘、确定性评分与 Judge 验证共同组成这份能力档案。</p>
       </div>
       <button type="button" :disabled="refreshing" @click="refreshAbilityData">
         <RefreshCw :class="{ spin: refreshing }" :size="18" />
@@ -696,7 +696,7 @@ function errorMessage(error: unknown, fallback: string) {
           <div v-if="!capabilities.length" class="ability-empty">
             <Target :size="30" />
             <h3>能力档案正在等待第一条证据</h3>
-            <p>完成活动或挑战后，系统会异步抽取证据并生成能力状态。</p>
+            <p>完成成长机会或成长任务后，系统会异步抽取证据并生成能力状态。</p>
           </div>
 
           <template v-else>
@@ -891,7 +891,7 @@ function errorMessage(error: unknown, fallback: string) {
             </div>
             <div v-else-if="selectedState && !selectedEvidenceItems.length" class="ability-section-empty">
               <AlertCircle :size="23" />
-              <p>这项能力已有评分记录，但对应活动暂时没有可展示的成长证据。</p>
+              <p>这项能力已有评分记录，但对应成长机会暂时没有可展示的成长证据。</p>
             </div>
             <div v-else-if="!selectedEvidenceItems.length" class="ability-section-empty">
               <Flag :size="23" />
@@ -931,7 +931,7 @@ function errorMessage(error: unknown, fallback: string) {
         <header>
           <div>
             <p class="eyebrow">History</p>
-            <h3>已完成的活动与挑战</h3>
+            <h3>已完成的成长机会与成长任务</h3>
             <p>补充“做了什么”和“学到了什么”，这些内容会进入画像与能力证据异步更新。</p>
           </div>
           <span>{{ historyPage.totalElements }} 条</span>
@@ -945,7 +945,7 @@ function errorMessage(error: unknown, fallback: string) {
           <article v-for="record in historyPage.content" :key="record.id">
             <div class="history-card-heading">
               <span :class="`source-${record.sourceType.toLowerCase()}`">
-                {{ record.sourceType === "CHALLENGE" ? "挑战" : "活动" }}
+                {{ record.sourceType === "CHALLENGE" ? "成长任务" : "成长机会" }}
               </span>
               <div>
                 <h4>{{ record.eventTitle }}</h4>

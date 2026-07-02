@@ -23,25 +23,25 @@ export interface StudentNavigationGroup {
 
 export const studentNavigationGroups: StudentNavigationGroup[] = [
   {
-    label: "发现",
+    label: "机会",
     items: [
-      { to: "/student/events", label: "事件", icon: Compass },
-      { to: "/student/follows", label: "关注", icon: Heart }
+      { to: "/student/events", label: "成长机会", shortLabel: "机会", icon: Compass },
+      { to: "/student/follows", label: "关注发布方", shortLabel: "关注", icon: Heart }
     ]
   },
   {
     label: "行动",
     items: [
-      { to: "/student/reservations", label: "我的预约", shortLabel: "预约", icon: TicketCheck },
-      { to: "/student/schedule", label: "日程", icon: CalendarDays },
-      { to: "/student/challenges", label: "挑战", icon: Flag }
+      { to: "/student/reservations", label: "已加入", icon: TicketCheck },
+      { to: "/student/schedule", label: "行动计划", shortLabel: "计划", icon: CalendarDays },
+      { to: "/student/challenges", label: "成长任务", shortLabel: "任务", icon: Flag }
     ]
   },
   {
     label: "成长",
     items: [
-      { to: "/student/coach", label: "教练", icon: MessagesSquare },
-      { to: "/student/achievements", label: "个人成就", shortLabel: "成就", icon: Award }
+      { to: "/student/coach", label: "成长教练", shortLabel: "教练", icon: MessagesSquare },
+      { to: "/student/achievements", label: "作品集证据", shortLabel: "证据", icon: Award }
     ]
   }
 ];

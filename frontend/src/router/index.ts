@@ -30,13 +30,13 @@ declare module "vue-router" {
 }
 
 const studentChildren: RouteRecordRaw[] = [
-  ["events", "student-events", "事件", "发现机会"],
-  ["reservations", "student-reservations", "我的预约", "行动管理"],
-  ["schedule", "student-schedule", "日程", "行动管理"],
-  ["challenges", "student-challenges", "挑战", "行动管理"],
-  ["coach", "student-coach", "教练", "成长复盘"],
-  ["follows", "student-follows", "关注", "发现机会"],
-  ["achievements", "student-achievements", "个人成就", "成长档案"]
+  ["events", "student-events", "成长机会", "机会发现"],
+  ["reservations", "student-reservations", "已加入", "行动管理"],
+  ["schedule", "student-schedule", "行动计划", "行动管理"],
+  ["challenges", "student-challenges", "成长任务", "行动管理"],
+  ["coach", "student-coach", "成长教练", "成长复盘"],
+  ["follows", "student-follows", "关注发布方", "机会发现"],
+  ["achievements", "student-achievements", "作品集证据", "成长档案"]
 ].map(([path, name, title, section]) => ({
   path,
   name,
@@ -60,9 +60,9 @@ const studentChildren: RouteRecordRaw[] = [
 }));
 
 const socialChildren: RouteRecordRaw[] = [
-  ["events", "social-events", "我的事件", "查看组织发布的事件及审核状态。"],
-  ["publish", "social-publish", "发布事件", "提交活动信息并进入质量预处理与审核流程。"],
-  ["organization", "social-organization", "组织主页", "维护组织资料与学生可见信息。"]
+  ["events", "social-events", "机会管理", "查看发布方提交的成长机会及审核状态。"],
+  ["publish", "social-publish", "发布成长机会", "提交成长机会信息并进入质量预处理与审核流程。"],
+  ["organization", "social-organization", "发布方主页", "维护发布方资料与学生可见信息。"]
 ].map(([path, name, title, description]) => ({
   path,
   name,
@@ -83,7 +83,7 @@ const router = createRouter({
       path: "/",
       name: "root",
       component: WorkspacePlaceholder,
-      meta: { title: "Do Not Miss" }
+      meta: { title: "Growth Opportunity Copilot" }
     },
     {
       path: "/login",
@@ -142,7 +142,9 @@ router.beforeEach(async (to) => {
     return authStore.homeRoute;
   }
 
-  document.title = to.meta.title ? `${to.meta.title} | Do Not Miss` : "Do Not Miss";
+  document.title = to.meta.title
+    ? `${to.meta.title} | Growth Opportunity Copilot`
+    : "Growth Opportunity Copilot";
   return true;
 });
 

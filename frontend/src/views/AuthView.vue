@@ -27,8 +27,8 @@ const isLogin = computed(() => props.mode === "login");
 const title = computed(() => (isLogin.value ? "欢迎回来" : "创建你的成长档案"));
 const supportingText = computed(() =>
   isLogin.value
-    ? "继续管理活动、挑战、日程和能力证据。"
-    : "选择身份后，系统会为你准备对应的工作空间。"
+    ? "继续发现成长机会、规划行动路径、沉淀能力证据。"
+    : "选择身份后，系统会为你准备对应的成长工作空间。"
 );
 
 watch(
@@ -67,22 +67,22 @@ async function submit() {
   <main class="auth-page">
     <section class="auth-brand-panel">
       <RouterLink class="brand auth-brand" to="/">
-        <span class="brand-mark">DNM</span>
+        <span class="brand-mark">GOC</span>
         <span>
-          <strong>do not miss</strong>
-          <small>student growth platform</small>
+          <strong>Growth Opportunity Copilot</strong>
+          <small>大学生成长机会推荐与能力路径规划系统</small>
         </span>
       </RouterLink>
       <div class="auth-statement">
-        <p class="eyebrow">真实经历，而不是空白的四年</p>
-        <h1>把每一次行动，沉淀成看得见的成长。</h1>
-        <p>发现实践机会、规划行动、完成挑战，并让真实证据形成属于你的能力档案。</p>
+        <p class="eyebrow">大学生成长机会推荐与能力路径规划系统</p>
+        <h1>把分散机会转化为可执行成长路径。</h1>
+        <p>汇聚实习、竞赛、项目、学习资源和开源机会，用推荐、行动计划和作品集证据连接你的个人目标。</p>
       </div>
       <div class="auth-feature-strip">
-        <span>活动发现</span>
-        <span>AI计划</span>
-        <span>能力评估</span>
-        <span>成长教练</span>
+        <span>成长机会</span>
+        <span>能力路径</span>
+        <span>行动计划</span>
+        <span>作品集证据</span>
       </div>
     </section>
 
@@ -101,7 +101,7 @@ async function submit() {
             @click="form.role = 'STUDENT'"
           >
             <GraduationCap :size="20" />
-            <span><strong>学生端</strong><small>发现机会并记录成长</small></span>
+            <span><strong>学生端</strong><small>发现机会并规划路径</small></span>
           </button>
           <button
             type="button"
@@ -109,7 +109,7 @@ async function submit() {
             @click="form.role = 'SOCIAL'"
           >
             <Building2 :size="20" />
-            <span><strong>社会端</strong><small>发布实践与组织活动</small></span>
+            <span><strong>社会端</strong><small>发布机会与管理资源</small></span>
           </button>
         </div>
 

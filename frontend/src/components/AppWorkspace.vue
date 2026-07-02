@@ -39,9 +39,9 @@ async function logout() {
   <div class="workspace-shell">
     <header class="workspace-header">
       <RouterLink class="brand" :to="authStore.homeRoute">
-        <span class="brand-mark">DNM</span>
+        <span class="brand-mark">GOC</span>
         <span>
-          <strong>do not miss</strong>
+          <strong>Growth Opportunity Copilot</strong>
           <small>{{ props.roleLabel }}</small>
         </span>
       </RouterLink>
@@ -89,7 +89,7 @@ async function logout() {
         </nav>
         <div class="sidebar-footer">
           <CalendarDays :size="18" />
-          <span>把经历变成能够回看的成长证据。</span>
+          <span>把分散机会转化为可执行成长路径。</span>
         </div>
       </aside>
 

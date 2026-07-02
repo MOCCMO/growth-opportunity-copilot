@@ -4,8 +4,8 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
-const title = computed(() => route.meta.title ?? "Do Not Miss");
-const description = computed(() => route.meta.description ?? "这个模块正在迁移到新的 Vue 客户端。");
+const title = computed(() => route.meta.title ?? "Growth Opportunity Copilot");
+const description = computed(() => route.meta.description ?? "把分散机会转化为可执行成长路径。");
 </script>
 
 <template>

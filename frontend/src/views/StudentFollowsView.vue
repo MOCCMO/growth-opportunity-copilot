@@ -45,7 +45,7 @@ async function unfollow(name: string) {
       <label class="module-search"><Search :size="18" /><input v-model="query" placeholder="搜索已关注组织" /></label>
     </header>
     <div v-if="loading" class="achievement-loading"><LoaderCircle class="spin" :size="24" />正在读取关注</div>
-    <div v-else-if="!visible.length" class="module-empty"><Building2 :size="30" /><h3>没有匹配的关注组织</h3><p>可以在事件列表或 AI 推荐中关注组织。</p></div>
+    <div v-else-if="!visible.length" class="module-empty"><Building2 :size="30" /><h3>没有匹配的关注组织</h3><p>可以在成长机会列表或 AI 推荐中关注发布方。</p></div>
     <div v-else class="organization-card-grid">
       <article v-for="organization in visible" :key="organization.id">
         <span><Building2 :size="22" /></span><div><small>{{ organization.type }}</small><h3>{{ organization.name }}</h3><p>{{ organization.summary || "该组织暂未补充介绍。" }}</p></div>
