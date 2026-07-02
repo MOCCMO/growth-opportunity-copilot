@@ -53,9 +53,9 @@ const todayLabel = new Intl.DateTimeFormat("zh-CN", {
 }).format(new Date());
 
 const quickActions = [
-  { label: "查找事件", to: "/student/events", icon: Compass },
-  { label: "创建挑战", to: "/student/challenges?action=create", icon: Flag },
-  { label: "添加日程", to: "/student/schedule?action=create", icon: CalendarPlus }
+  { label: "查找机会", to: "/student/events", icon: Compass },
+  { label: "创建成长任务", to: "/student/challenges?action=create", icon: Flag },
+  { label: "添加行动计划", to: "/student/schedule?action=create", icon: CalendarPlus }
 ];
 
 watch(
@@ -129,10 +129,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", handleGlobalKeydown)
   <div class="student-shell" @click="closeFloatingMenus">
     <aside class="student-sidebar">
       <RouterLink class="student-brand" to="/student/events">
-        <span class="brand-mark">DNM</span>
+        <span class="brand-mark">GOC</span>
         <span>
-          <strong>do not miss</strong>
-          <small>学生成长工作台</small>
+          <strong>Growth Opportunity Copilot</strong>
+          <small>成长机会与能力路径</small>
         </span>
       </RouterLink>
 
@@ -173,8 +173,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", handleGlobalKeydown)
     <section class="student-workspace">
       <header class="student-topbar">
         <RouterLink class="student-mobile-brand" to="/student/events">
-          <span class="brand-mark">DNM</span>
-          <strong>do not miss</strong>
+          <span class="brand-mark">GOC</span>
+          <strong>Growth Opportunity Copilot</strong>
         </RouterLink>
 
         <div class="student-route-title">

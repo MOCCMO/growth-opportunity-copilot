@@ -41,7 +41,7 @@ interface AiMessage {
 
 const router = useRouter();
 const categories = ["全部", "公益", "企业", "校内", "线上", "研究", "文化"];
-const quickNeeds = ["想从零开始学日语", "想提升 Agent 开发能力", "周末想参加有报酬的活动"];
+const quickNeeds = ["想找适合大二的实习准备机会", "想提升 Agent 项目能力", "想把竞赛经历转成作品集成果"];
 const pageSize = 6;
 
 const events = ref<EventItem[]>([]);
@@ -71,7 +71,7 @@ const aiMessages = ref<AiMessage[]>([
   {
     id: 1,
     role: "assistant",
-    text: "告诉我你现在想学什么、可用时间或地点偏好。我会保留同一轮对话中的补充条件。"
+    text: "告诉我你的目标、可用时间、地点偏好或当前能力基础。我会把分散机会转化为可执行成长路径。"
   }
 ]);
 const recommendedEvents = ref<RecommendedEvent[]>([]);
@@ -115,7 +115,7 @@ async function loadEvents() {
     });
     currentPage.value = 1;
   } catch (error) {
-    eventError.value = errorMessage(error, "事件加载失败");
+    eventError.value = errorMessage(error, "成长机会加载失败");
   } finally {
     loadingEvents.value = false;
   }
@@ -130,7 +130,7 @@ async function loadRelationshipState() {
     followedOrganizations.value = follows.map((item) => item.organizationName);
     reservedEventIds.value = reservations.map((item) => item.event.id);
   } catch {
-    showNotice("关注与预约状态暂时未能同步");
+    showNotice("关注与加入状态暂时未能同步");
   }
 }
 
@@ -198,9 +198,9 @@ async function reserve(event: EventItem) {
   try {
     await eventsApi.reserve(event.id);
     reservedEventIds.value = [...reservedEventIds.value, event.id];
-    showNotice(`已预约「${event.title}」`);
+    showNotice(`已加入「${event.title}」的行动计划`);
   } catch (error) {
-    showNotice(errorMessage(error, "预约失败"));
+    showNotice(errorMessage(error, "加入计划失败"));
   } finally {
     reservingEventId.value = null;
   }
@@ -233,14 +233,14 @@ async function submitAi() {
         toolContext: buildToolContext()
       });
       recommendedEvents.value = response.recommendations ?? [];
-      aiMessage.value = response.message || `找到 ${recommendedEvents.value.length} 个匹配事件`;
+      aiMessage.value = response.message || `找到 ${recommendedEvents.value.length} 个匹配机会`;
       aiMessages.value.push({
         id: messageSequence++,
         role: "assistant",
         text:
           recommendedEvents.value.length > 0
-            ? `我结合当前需求筛出了 ${recommendedEvents.value.length} 个高相关活动，已经按适合程度排序。`
-            : "这一轮没有足够匹配的活动。你可以补充时间、地点或技能方向，我会继续沿用当前对话。"
+            ? `我结合当前需求筛出了 ${recommendedEvents.value.length} 个高相关成长机会，已经按适合程度排序。`
+            : "这一轮没有足够匹配的成长机会。你可以补充时间、地点或能力方向，我会继续沿用当前对话。"
       });
     } else {
       const response = await eventsApi.recommendPlans({
@@ -251,14 +251,14 @@ async function submitAi() {
         toolContext: buildToolContext()
       });
       recommendedPlans.value = response.plans ?? [];
-      aiMessage.value = response.message || `生成 ${recommendedPlans.value.length} 份计划`;
+      aiMessage.value = response.message || `生成 ${recommendedPlans.value.length} 份成长路径`;
       aiMessages.value.push({
         id: messageSequence++,
         role: "assistant",
         text:
           recommendedPlans.value.length > 0
-            ? `我让规划、日程检查和 Critic 协作生成了 ${recommendedPlans.value.length} 份路线，你可以比较后选择一份写入日程。`
-            : "这次没有生成可执行计划，请把目标和计划周期描述得更具体一些。"
+            ? `我让规划、日程检查和 Critic 协作生成了 ${recommendedPlans.value.length} 份成长路径，你可以比较后选择一份写入日程。`
+            : "这次没有生成可执行成长路径，请把目标、周期或能力基础描述得更具体一些。"
       });
       planDialogOpen.value = recommendedPlans.value.length > 0;
     }
@@ -317,10 +317,10 @@ function errorMessage(error: unknown, fallback: string) {
 
 <template>
   <section class="events-workspace">
-    <div class="events-mobile-switch" aria-label="事件页面视图">
+    <div class="events-mobile-switch" aria-label="成长机会页面视图">
       <button type="button" :class="{ 'is-active': mobilePane === 'browse' }" @click="mobilePane = 'browse'">
         <LayoutList :size="18" />
-        浏览事件
+        浏览机会
       </button>
       <button
         type="button"
@@ -328,25 +328,25 @@ function errorMessage(error: unknown, fallback: string) {
         @click="mobilePane = 'assistant'"
       >
         <Sparkles :size="18" />
-        AI 助手
+        路径助手
       </button>
     </div>
 
     <section class="events-search-panel" :class="{ 'mobile-hidden': mobilePane !== 'browse' }">
       <header class="events-section-heading">
         <div>
-          <p class="eyebrow">Discover</p>
-          <h2>找到下一次值得参加的事</h2>
-          <span>数据库中的真实活动，可以直接关注和预约。</span>
+          <p class="eyebrow">Growth Opportunities</p>
+          <h2>发现适合你的成长机会</h2>
+          <span>把分散机会转化为可执行成长路径，所有推荐仍来自数据库中的真实机会。</span>
         </div>
-        <button class="events-refresh-button" type="button" title="刷新事件" @click="loadEvents">
+        <button class="events-refresh-button" type="button" title="刷新成长机会" @click="loadEvents">
           <RefreshCw :class="{ spin: loadingEvents }" :size="18" />
         </button>
       </header>
 
       <form class="events-search-bar" @submit.prevent="applySearch">
         <Search :size="20" />
-        <input v-model="keyword" type="search" placeholder="搜索活动、组织、地点或技能" />
+        <input v-model="keyword" type="search" placeholder="搜索机会、发布方、地点或能力方向" />
         <button v-if="keyword" class="search-clear-button" type="button" title="清空" @click="keyword = ''">
           <X :size="17" />
         </button>
@@ -379,7 +379,7 @@ function errorMessage(error: unknown, fallback: string) {
       <Transition name="menu">
         <div v-if="filtersOpen" class="events-extra-filters">
           <label>
-            <span>收益类型</span>
+            <span>成长收益</span>
             <select v-model="benefitType" @change="loadEvents">
               <option value="">全部收益</option>
               <option value="技能经验">技能经验</option>
@@ -411,18 +411,18 @@ function errorMessage(error: unknown, fallback: string) {
 
       <div v-if="loadingEvents" class="events-loading-state">
         <LoaderCircle class="spin" :size="24" />
-        <span>正在读取可参与活动</span>
+        <span>正在读取可参与成长机会</span>
       </div>
       <div v-else-if="eventError" class="events-empty-state">
-        <h3>事件暂时没有加载出来</h3>
+        <h3>成长机会暂时没有加载出来</h3>
         <p>{{ eventError }}</p>
         <button type="button" @click="loadEvents">重新加载</button>
       </div>
       <div v-else-if="!events.length" class="events-empty-state">
         <Search :size="28" />
-        <h3>没有找到匹配事件</h3>
+        <h3>没有找到匹配成长机会</h3>
         <p>换一个关键词，或者放宽分类、收益和地点条件。</p>
-        <button type="button" @click="clearFilters">查看全部事件</button>
+        <button type="button" @click="clearFilters">查看全部机会</button>
       </div>
       <div v-else class="events-result-list">
         <EventCard
@@ -438,7 +438,7 @@ function errorMessage(error: unknown, fallback: string) {
         />
       </div>
 
-      <nav v-if="totalPages > 1" class="events-pagination" aria-label="事件分页">
+      <nav v-if="totalPages > 1" class="events-pagination" aria-label="成长机会分页">
         <button type="button" :disabled="currentPage === 1" @click="changePage(currentPage - 1)">
           <ChevronLeft :size="17" />
           上一页
@@ -456,8 +456,8 @@ function errorMessage(error: unknown, fallback: string) {
         <div>
           <span class="ai-heading-icon"><Bot :size="22" /></span>
           <div>
-            <p class="eyebrow">Agent</p>
-            <h2>AI 助手</h2>
+            <p class="eyebrow">Growth Copilot</p>
+            <h2>能力路径助手</h2>
           </div>
         </div>
         <span class="ai-online-state">在线</span>
@@ -466,11 +466,11 @@ function errorMessage(error: unknown, fallback: string) {
       <div class="ai-mode-switch">
         <button type="button" :class="{ 'is-active': aiMode === 'events' }" @click="aiMode = 'events'">
           <WandSparkles :size="17" />
-          推荐事件
+          推荐机会
         </button>
         <button type="button" :class="{ 'is-active': aiMode === 'plans' }" @click="aiMode = 'plans'">
           <Route :size="17" />
-          生成计划
+          生成路径
         </button>
       </div>
 
@@ -486,7 +486,7 @@ function errorMessage(error: unknown, fallback: string) {
         </div>
         <div v-if="aiLoading" class="ai-message is-assistant is-loading">
           <LoaderCircle class="spin" :size="17" />
-          <p>{{ aiMode === "events" ? "正在理解需求并检索活动…" : "多个 Agent 正在协作规划…" }}</p>
+          <p>{{ aiMode === "events" ? "正在理解需求并检索成长机会…" : "多个 Agent 正在协作规划成长路径…" }}</p>
         </div>
       </div>
 
@@ -502,8 +502,8 @@ function errorMessage(error: unknown, fallback: string) {
           rows="3"
           :placeholder="
             aiMode === 'events'
-              ? '例如：想从零开始学日语，最好线上'
-              : '例如：21 天提升 Java 项目设计能力'
+              ? '例如：想找适合转码准备的线上项目机会'
+              : '例如：21 天提升 Java 项目设计能力，并形成作品集'
           "
           @keydown.ctrl.enter.prevent="submitAi"
           @keydown.meta.enter.prevent="submitAi"
@@ -519,7 +519,7 @@ function errorMessage(error: unknown, fallback: string) {
 
       <section v-if="aiMode === 'events' && recommendedEvents.length" class="ai-recommendation-results">
         <header>
-          <strong>推荐结果</strong>
+          <strong>推荐成长机会</strong>
           <span>{{ recommendedEvents.length }} 个</span>
         </header>
         <article v-for="recommendation in recommendedEvents" :key="recommendation.event.id">
@@ -532,21 +532,21 @@ function errorMessage(error: unknown, fallback: string) {
           </div>
           <p>{{ recommendation.reason }}</p>
           <details v-if="recommendation.evidence?.length">
-            <summary>查看匹配证据</summary>
+            <summary>查看匹配证据与路径依据</summary>
             <ul>
               <li v-for="evidence in recommendation.evidence" :key="evidence">{{ evidence }}</li>
             </ul>
           </details>
           <div class="ai-recommendation-actions">
             <button type="button" @click="toggleFollow(recommendation.event)">
-              {{ isFollowed(recommendation.event) ? "已关注" : "关注组织" }}
+              {{ isFollowed(recommendation.event) ? "已关注" : "关注发布方" }}
             </button>
             <button
               type="button"
               :disabled="isReserved(recommendation.event)"
               @click="reserve(recommendation.event)"
             >
-              {{ isReserved(recommendation.event) ? "已预约" : "预约" }}
+              {{ isReserved(recommendation.event) ? "已加入" : "加入计划" }}
             </button>
           </div>
         </article>
@@ -556,11 +556,11 @@ function errorMessage(error: unknown, fallback: string) {
         <div>
           <Route :size="21" />
           <span>
-            <strong>{{ recommendedPlans.length }} 份可选计划</strong>
-            <small>包含活动顺序、时间安排和质量检查</small>
+            <strong>{{ recommendedPlans.length }} 份可选成长路径</strong>
+            <small>包含机会顺序、行动安排和质量检查</small>
           </span>
         </div>
-        <button type="button" @click="planDialogOpen = true">打开流程图</button>
+        <button type="button" @click="planDialogOpen = true">打开路径图</button>
       </section>
     </aside>
 
